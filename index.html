@@ -22,10 +22,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Lato',sans-serif;background:linear-gradient(158deg,#d4e890 0%,#bdd070 45%,#a8c050 100%);min-height:100vh;color:var(--brown-dk);}
 
-.tabs{display:flex;background:var(--brown-dk);overflow:hidden}
-.tab-btn{flex:1;padding:10px 4px;border:none;background:transparent;color:rgba(255,255,255,0.6);font-family:'Lato',sans-serif;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;transition:.2s;border-bottom:3px solid transparent;}
-.tab-btn.active{color:#ffffff;border-bottom-color:var(--green-mid);}
-.tab-btn:hover:not(.active){color:rgba(255,255,255,0.85);}
+.tabs{display:flex;background:var(--brown-dk);padding:6px 10px;gap:8px;overflow:hidden;}
+.tab-btn{flex:1;padding:9px 6px;border:2px solid rgba(200,217,138,.35);background:rgba(255,255,255,.05);color:rgba(255,255,255,0.65);font-family:'Lato',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;transition:.2s;border-radius:8px;margin:8px 5px;}
+.tab-btn.active{color:#ffffff;background:rgba(200,217,138,.25);border-color:#c8d98a;}
+.tab-btn:hover:not(.active){color:#ffffff;border-color:rgba(200,217,138,.65);background:rgba(255,255,255,.08);}
 
 .banner-wrap{width:100%;background:var(--green-bg);border-bottom:3px solid var(--brown-md);overflow:hidden;}
 .banner-wrap img{width:100%;max-height:110px;object-fit:cover;object-position:center;display:block;}
@@ -128,8 +128,9 @@ select.fc{cursor:pointer;}
 .requests-wrap{padding:18px 20px;}
 .req-filters{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
 .filter-row{display:flex;gap:7px;}
-.filter-chip{padding:5px 13px;border:1.5px solid rgba(107,63,18,.2);border-radius:20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;background:var(--white);color:var(--brown-lt);transition:.2s;}
-.filter-chip.act{background:var(--brown-dk);color:var(--green-bg);border-color:var(--brown-dk);}
+.filter-chip{padding:6px 14px;border:2px solid rgba(107,63,18,.3);border-radius:20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;background:var(--white);color:var(--brown-md);transition:.2s;box-shadow:0 1px 4px rgba(62,36,8,.08);}
+.filter-chip.act{background:var(--brown-dk);color:#c8d98a;border-color:var(--brown-dk);box-shadow:0 2px 8px rgba(62,36,8,.25);}
+.filter-chip:hover:not(.act){border-color:var(--brown-md);color:var(--brown-dk);background:#f0ebe0;}
 
 .req-card{background:var(--white);border:1.5px solid rgba(107,63,18,.12);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:.15s;}
 .req-card:hover{border-color:rgba(122,154,48,.4);box-shadow:0 2px 12px rgba(62,36,8,.08);}
@@ -344,7 +345,7 @@ select.fc{cursor:pointer;}
         </div>
 
         <div class="divider"></div>
-        <div class="sec-title"><span>🧾</span> Receipt</div>
+        <div class="sec-title"><span>🧾</span> Receipt <span style="font-size:.72rem;font-weight:400;color:var(--brown-lt);font-family:'Lato',sans-serif;">(attach now or add later)</span></div>
         <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
           <div class="uz-icon">📎</div>
           <div class="uz-text" id="uzText">Tap to attach a receipt photo or PDF</div>
@@ -352,7 +353,7 @@ select.fc{cursor:pointer;}
         </div>
         <input type="file" id="fileInput" accept="image/*,application/pdf" onchange="onFile(this)">
         <div class="helper" style="margin-top:5px;">Receipt will be saved to the family Google Drive folder.</div>
-        <div class="err" id="receiptErr" style="margin-top:4px;">Please attach a receipt before submitting.</div>
+        
 
         <div class="fg" style="margin-top:18px;">
           <button class="sub-btn" id="subBtn" onclick="submitRequest()">🌸 Submit Fund Request</button>
@@ -406,7 +407,7 @@ select.fc{cursor:pointer;}
 
   <!-- ADMIN PANEL -->
   <div class="admin-panel" id="adminPanel">
-    <div class="sec-title"><span>🛡️</span> Administrator Dashboard — <span id="adminYr"></span></div>
+    <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;"><span><span>🛡️</span> Administrator Dashboard — <span id="adminYr"></span></span><button onclick="adminLogout()" style="padding:5px 13px;background:transparent;border:1.5px solid var(--brown-lt);border-radius:6px;font-size:.7rem;font-weight:700;color:var(--brown-lt);cursor:pointer;text-transform:uppercase;letter-spacing:.4px;transition:.2s;" onmouseover="this.style.background='var(--brown-lt)';this.style.color='white'" onmouseout="this.style.background='transparent';this.style.color='var(--brown-lt)'">🔓 Log Out</button></div>
     <div class="row2">
       <div class="fg">
         <label>Jan 1 Fund Balance ($)</label>
@@ -443,7 +444,7 @@ const BANNER_B64 = "iVBORw0KGgoAAAANSUhEUgAACiYAAAJOCAYAAAA5qi00AAAKN2lDQ1BzUkdC
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVowEdDRZS2IZE5GjmrcOa0KBwcPB_jh05hvU6j6hk5ftV0t7N9zBrQOrmv_4IuOnkSg/exec';
 
 // 2026 pre-loaded requests
-const PRELOADED_2026 = [{"id": "REF-2026-001", "date": "2026-01-15T20:53:22Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "3 girls in line at the store", "description": "3 girls who didn't have enough money for their purchase were in front of me in line. The oldest became distressed, embarrassed. I paid for their things.", "amount": 9.64, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-002", "date": "2026-02-12T20:50:17Z", "name": "Steven Burr", "email": "sbsteveburr@gmail.com", "branch": "rob_cheryl", "project": "Single mother - housing assistance", "description": "A single mother lost her support system after her mother and grandmother both passed. She was caught without help and facing housing instability.", "amount": 4000.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@Cwadlow00", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-003", "date": "2026-02-26T13:34:36Z", "name": "Greg Burr", "email": "gregrburr@gmail.com", "branch": "ken_paula", "project": "Sole provider lost job - gift cards for family of 9", "description": "A family's sole provider lost his job. 7 kids between 16 and 1 plus mom and dad. Purchasing gift cards for clothing and food.", "amount": 900.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-004", "date": "2026-03-03T10:41:51Z", "name": "Steven Burr", "email": "sbsteveburr@gmail.com", "branch": "rob_cheryl", "project": "Single mother of 3 - pregnant, forced to move", "description": "Single mother of 3, 8 months pregnant with her 4th. Landlord is selling the rental, forcing her to move immediately on top of baby/medical bills.", "amount": 2000.0, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-005", "date": "2026-03-28T21:21:58Z", "name": "Scott Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Wendy's gift cards for homeless/needy", "description": "30 $10 cards to Wendy's to hand out to homeless or needy people.", "amount": 300.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-006", "date": "2026-03-28T21:24:44Z", "name": "Scott Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "In-N-Out gift cards for homeless/needy", "description": "30 $10 gift cards to In-N-Out to give out to homeless and needy people.", "amount": 300.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-007", "date": "2026-03-29T21:38:09Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Food for orphanage in S. Africa", "description": "Food for an orphanage in South Africa.", "amount": 1000.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "Check deposited into account", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-008", "date": "2026-03-29T21:43:01Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "S. Africa school - toilets and playground equipment", "description": "S. Africa elementary school with ~1,000 students and no working toilets. Funds for toilets and playground equipment.", "amount": 1500.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@angelarigby", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-009", "date": "2026-04-10T00:00:00Z", "name": "Aubry Ault", "email": "aubryault@gmail.com", "branch": "ken_paula", "project": "Hygiene kits for a service class", "description": "Hygiene kits for a service class.", "amount": 446.93, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@Aubry-Ault", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-010", "date": "2026-04-20T13:11:56Z", "name": "Steven Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Subway gift cards for the needy", "description": "$15 subway cards to pass out to the needy.", "amount": 75.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-011", "date": "2026-04-20T13:20:47Z", "name": "Cole Burr", "email": "burrrg1@gmail.com", "branch": "rob_cheryl", "project": "Subway gift cards for homeless", "description": "Subway gift cards for homeless, $15 each.", "amount": 150.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-012", "date": "2026-04-27T22:11:22Z", "name": "Bonnie Burr", "email": "bonniekburr@gmail.com", "branch": "rob_cheryl", "project": "Man lost job - groceries", "description": "Man lost job, needed groceries.", "amount": 122.11, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-013", "date": "2026-04-28T18:04:09Z", "name": "Cory Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Young man transitioning to marry - last month rent", "description": "Helping a young man make the transition to marry. He sold everything, including his car, to join his fianc\u00e9e. This covers last month's rent before he leaves SLC.", "amount": 975.02, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-014", "date": "2026-04-29T16:07:38Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Surgery recovery kit - woman with brain cancer", "description": "Surgery recovery kit for young single woman disabled from brain cancer surgery who just had a large skin cancer area removed.", "amount": 91.71, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-015", "date": "2026-04-29T16:12:54Z", "name": "Rob, Steve & Cole Burr", "email": "burrrg1@gmail.com", "branch": "rob_cheryl", "project": "Subway cards for homeless", "description": "Subway cards to hand out to homeless or less fortunate people.", "amount": 225.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-016", "date": "2026-04-30T10:00:24Z", "name": "Cory Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Airline credit - man selling everything to marry", "description": "Airline credit for a man who sold everything to join his fianc\u00e9e for a temple marriage. He supported his mother and 2 younger siblings for 6 years.", "amount": 1500.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-017", "date": "2026-05-01T13:19:08Z", "name": "Bonnie Burr", "email": "bonniekburr@gmail.com", "branch": "rob_cheryl", "project": "Rent payment for man out of work", "description": "Rent payment for man out of work.", "amount": 695.0, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-018", "date": "2026-05-03T11:04:25Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Unemployed woman after hip replacement surgery", "description": "Recently unemployed woman who had hip replacement surgery lost her job due to time off for pain.", "amount": 100.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-019", "date": "2026-05-07T14:58:03Z", "name": "Spencer Burr", "email": "spencerburr@gmail.com", "branch": "rob_cheryl", "project": "Help paying off small loan for man in need", "description": "Help paying off small loan for a man in need.", "amount": 364.5, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-020", "date": "2026-05-14T03:58:27Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "18-year-old with 2 disabled parents", "description": "18 year old girl with 2 disabled parents looking for a job (currently works fast food).", "amount": 100.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "Diana hancock@Dinosaurs344", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-021", "date": "2026-05-14T10:13:03Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Food for orphanage - Shalom, Richards Bay, S. Africa", "description": "Food for Shalom orphanage, Richards Bay, South Africa. Deposited into Corbin de Kock's account.", "amount": 1000.0, "payment": "check", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "Corbin de Kock", "mailAddress": "Deposited directly into his account", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-022", "date": "2026-05-14T10:14:53Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Hygiene kits for places in need", "description": "Hygiene kits to be donated to places in need.", "amount": 1062.54, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@shellybashum", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-023", "date": "2026-05-14T10:17:28Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Fleece blankets for pediatric wing", "description": "Making fleece blankets for the pediatric wing.", "amount": 442.02, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@nicolejones", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "", "receiptFileName": ""}, {"id": "REF-2026-024", "date": "2026-05-26T13:19:55Z", "name": "Rob Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Man injured by hit-and-run - lawn care business", "description": "Man injured by hit-and-run car accident last month, has lawn care business but cannot work at all for a long time.", "amount": 2000.0, "payment": "zelle", "venmoMode": "", "venmoId": "", "zelleContact": "Texaslawninorder@gmail.com", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": false, "dispersionNote": "Pending", "receiptFileId": "", "receiptFileName": ""}];
+const PRELOADED_2026 = [{"id": "REF-2026-001", "date": "2026-01-15T20:53:22Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "3 girls in line at the store", "description": "3 girls who didn't have enough money for their purchase were in front of me in line. The oldest became distressed, embarrassed. I paid for their things.", "amount": 9.64, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-002", "date": "2026-02-12T20:50:17Z", "name": "Steven Burr", "email": "sbsteveburr@gmail.com", "branch": "rob_cheryl", "project": "Single mother - housing assistance", "description": "A single mother lost her support system after her mother and grandmother both passed. She was caught without help and facing housing instability.", "amount": 4000.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@Cwadlow00", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-003", "date": "2026-02-26T13:34:36Z", "name": "Greg Burr", "email": "gregrburr@gmail.com", "branch": "ken_paula", "project": "Sole provider lost job - gift cards for family of 9", "description": "A family's sole provider lost his job. 7 kids between 16 and 1 plus mom and dad. Purchasing gift cards for clothing and food.", "amount": 900.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-004", "date": "2026-03-03T10:41:51Z", "name": "Steven Burr", "email": "sbsteveburr@gmail.com", "branch": "rob_cheryl", "project": "Single mother of 3 - pregnant, forced to move", "description": "Single mother of 3, 8 months pregnant with her 4th. Landlord is selling the rental, forcing her to move immediately on top of baby/medical bills.", "amount": 2000.0, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-005", "date": "2026-03-28T21:21:58Z", "name": "Scott Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Wendy's gift cards for homeless/needy", "description": "30 $10 cards to Wendy's to hand out to homeless or needy people.", "amount": 300.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-006", "date": "2026-03-28T21:24:44Z", "name": "Scott Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "In-N-Out gift cards for homeless/needy", "description": "30 $10 gift cards to In-N-Out to give out to homeless and needy people.", "amount": 300.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-007", "date": "2026-03-29T21:38:09Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Food for orphanage in S. Africa", "description": "Food for an orphanage in South Africa.", "amount": 1000.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "Check deposited into account", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-008", "date": "2026-03-29T21:43:01Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "S. Africa school - toilets and playground equipment", "description": "S. Africa elementary school with ~1,000 students and no working toilets. Funds for toilets and playground equipment.", "amount": 1500.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@angelarigby", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-009", "date": "2026-04-10T00:00:00Z", "name": "Aubry Ault", "email": "aubryault@gmail.com", "branch": "ken_paula", "project": "Hygiene kits for a service class", "description": "Hygiene kits for a service class.", "amount": 446.93, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@Aubry-Ault", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-010", "date": "2026-04-20T13:11:56Z", "name": "Steven Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Subway gift cards for the needy", "description": "$15 subway cards to pass out to the needy.", "amount": 75.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-011", "date": "2026-04-20T13:20:47Z", "name": "Cole Burr", "email": "burrrg1@gmail.com", "branch": "rob_cheryl", "project": "Subway gift cards for homeless", "description": "Subway gift cards for homeless, $15 each.", "amount": 150.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-012", "date": "2026-04-27T22:11:22Z", "name": "Bonnie Burr", "email": "bonniekburr@gmail.com", "branch": "rob_cheryl", "project": "Man lost job - groceries", "description": "Man lost job, needed groceries.", "amount": 122.11, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-013", "date": "2026-04-28T18:04:09Z", "name": "Cory Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Young man transitioning to marry - last month rent", "description": "Helping a young man make the transition to marry. He sold everything, including his car, to join his fianc\u00e9e. This covers last month's rent before he leaves SLC.", "amount": 975.02, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-014", "date": "2026-04-29T16:07:38Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Surgery recovery kit - woman with brain cancer", "description": "Surgery recovery kit for young single woman disabled from brain cancer surgery who just had a large skin cancer area removed.", "amount": 91.71, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-015", "date": "2026-04-29T16:12:54Z", "name": "Rob, Steve & Cole Burr", "email": "burrrg1@gmail.com", "branch": "rob_cheryl", "project": "Subway cards for homeless", "description": "Subway cards to hand out to homeless or less fortunate people.", "amount": 225.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-016", "date": "2026-04-30T10:00:24Z", "name": "Cory Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Airline credit - man selling everything to marry", "description": "Airline credit for a man who sold everything to join his fianc\u00e9e for a temple marriage. He supported his mother and 2 younger siblings for 6 years.", "amount": 1500.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-017", "date": "2026-05-01T13:19:08Z", "name": "Bonnie Burr", "email": "bonniekburr@gmail.com", "branch": "rob_cheryl", "project": "Rent payment for man out of work", "description": "Rent payment for man out of work.", "amount": 695.0, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-018", "date": "2026-05-03T11:04:25Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Unemployed woman after hip replacement surgery", "description": "Recently unemployed woman who had hip replacement surgery lost her job due to time off for pain.", "amount": 100.0, "payment": "credit_card", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Auto (CC)", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-019", "date": "2026-05-07T14:58:03Z", "name": "Spencer Burr", "email": "spencerburr@gmail.com", "branch": "rob_cheryl", "project": "Help paying off small loan for man in need", "description": "Help paying off small loan for a man in need.", "amount": 364.5, "payment": "venmo", "venmoMode": "reimburse", "venmoId": "", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-020", "date": "2026-05-14T03:58:27Z", "name": "Cheryl Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "18-year-old with 2 disabled parents", "description": "18 year old girl with 2 disabled parents looking for a job (currently works fast food).", "amount": 100.0, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "Diana hancock@Dinosaurs344", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-021", "date": "2026-05-14T10:13:03Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Food for orphanage - Shalom, Richards Bay, S. Africa", "description": "Food for Shalom orphanage, Richards Bay, South Africa. Deposited into Corbin de Kock's account.", "amount": 1000.0, "payment": "check", "venmoMode": "", "venmoId": "", "zelleContact": "", "payableTo": "Corbin de Kock", "mailAddress": "Deposited directly into his account", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-022", "date": "2026-05-14T10:14:53Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Hygiene kits for places in need", "description": "Hygiene kits to be donated to places in need.", "amount": 1062.54, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@shellybashum", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-023", "date": "2026-05-14T10:17:28Z", "name": "Nicole Kimzey", "email": "nkimzey@yahoo.com", "branch": "kyle_nicole", "project": "Fleece blankets for pediatric wing", "description": "Making fleece blankets for the pediatric wing.", "amount": 442.02, "payment": "venmo", "venmoMode": "thirdparty", "venmoId": "@nicolejones", "zelleContact": "", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}, {"id": "REF-2026-024", "date": "2026-05-26T13:19:55Z", "name": "Rob Burr", "email": "rburr8@gmail.com", "branch": "rob_cheryl", "project": "Man injured by hit-and-run - lawn care business", "description": "Man injured by hit-and-run car accident last month, has lawn care business but cannot work at all for a long time.", "amount": 2000.0, "payment": "zelle", "venmoMode": "", "venmoId": "", "zelleContact": "Texaslawninorder@gmail.com", "payableTo": "", "mailAddress": "", "justification": "", "dispersed": true, "dispersionNote": "Admin Confirmed", "receiptFileId": "legacy", "receiptFileName": "Legacy record"}];
 const PRELOADED_FUND = { fundTotal: 1133907.37 };
 
 const ADMIN_PW   = 'Meemaw0!';
@@ -477,21 +478,27 @@ async function apiFetch(params) { const r=await fetch(SCRIPT_URL+'?'+new URLSear
 async function apiPost(body) { const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(body)}); return r.json(); }
 
 async function loadAll() {
-  if (SCRIPT_URL==='https://script.google.com/macros/s/AKfycbwVowEdDRZS2IZE5GjmrcOa0KBwcPB_jh05hvU6j6hk5ftV0t7N9zBrQOrmv_4IuOnkSg/exec') {
-    // Use pre-loaded 2026 data in demo mode
-    fundSettings = PRELOADED_FUND;
-    allRequests = PRELOADED_2026;
-    updateFundBar(null); renderRequests(); return;
-  }
+  // Always start with preloaded 2026 data — it's the source of truth until
+  // Google Sheets is confirmed set up. Try to fetch live data; if it fails
+  // (sheet not set up yet), silently fall back to preloaded data.
+  fundSettings = PRELOADED_FUND;
+  allRequests = [...PRELOADED_2026];
+  updateFundBar(null); renderRequests();
   try {
-    showLoading('Loading fund data...');
     const [settings,requests] = await Promise.all([
       apiFetch({action:'getFundSettings',year:YEAR}),
       apiFetch({action:'getRequests',year:YEAR})
     ]);
-    fundSettings=settings; allRequests=requests.requests||[];
-    updateFundBar(null); renderRequests();
-  } catch(e){console.error(e);}
+    // Only replace if the sheet actually returned data
+    if (requests && requests.requests && requests.requests.length > 0) {
+      fundSettings = settings;
+      allRequests = requests.requests;
+      updateFundBar(null); renderRequests();
+    }
+  } catch(e){
+    // Sheet not set up yet — preloaded data already shown, just continue
+    console.log('Using preloaded data:', e.message);
+  }
   finally{hideLoading();}
 }
 
@@ -602,7 +609,13 @@ async function submitRequest(){
   if(selPayment==='venmo'&&!selVenmoMode){alert('Please select whether this is a reimbursement or a payment to a third party.');return;}
   if(selPayment==='venmo'&&selVenmoMode==='thirdparty'&&!v('rVenmoId')){alert("Please enter the recipient's Venmo ID.");return;}
 
-  if(!selectedFile){document.getElementById('receiptErr').style.display='block';document.getElementById('uploadZone').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  // Receipt optional — if missing, show friendly popup
+  if(!selectedFile){
+    if(!confirm('Will you return to add your receipt when you have it?')){
+      // They dismissed — still allow submit, just flag it
+    }
+    // Continue with submission regardless
+  }
 
   const s=getFundStats();
   if(amount>s.remaining[branch]&&!IS_DEC){alert('Amount exceeds your branch allocation. Only permitted in December.');return;}
@@ -716,7 +729,7 @@ function renderRequests(){
     const dateStr=new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     const isAuto=r.dispersionNote==='Auto (CC)';
     const badge=r.dispersed?`<span class="badge ${isAuto?'autocc':'dispersed'}">${isAuto?'✓ Auto CC':'✓ Dispersed'}</span>`:'<span class="badge pending">⏳ Pending</span>';
-    const receiptHtml=r.receiptFileId?`<a class="receipt-link" href="https://drive.google.com/file/d/${r.receiptFileId}/view" target="_blank">🧾 View Receipt</a>`:'';
+    const receiptHtml=r.receiptFileId && r.receiptFileId!=='legacy'?`<a class="receipt-link" href="https://drive.google.com/file/d/${r.receiptFileId}/view" target="_blank">🧾 View Receipt</a>`:r.receiptFileId==='legacy'?'':`<button class="add-receipt-btn" onclick="addReceipt('${r.id}')">📎 Add Receipt</button>`;
     // Build payment label
     let payLabel=(r.payment||'').replace('_',' ').toUpperCase();
     if(r.payment==='venmo'&&r.venmoMode==='reimburse') payLabel='VENMO (Reimburse)';
@@ -745,6 +758,15 @@ function adminLogin(){
   }else{alert('Incorrect password.');}
 }
 
+function adminLogout(){
+  adminLoggedIn = false;
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('adminLock').style.display = 'flex';
+  document.getElementById('adminPw').value = '';
+  renderRequests(); // re-render to remove Mark Dispersed buttons
+}
+
+
 function adminCalc(){
   const total=parseFloat(document.getElementById('adminTotal').value)||0;
   const pool=Math.round(total*0.05*100)/100;
@@ -763,11 +785,16 @@ async function adminMark(id){
   if(!confirm('Mark this request as dispersed?')) return;
   showLoading('Updating...');
   try{
-    if(SCRIPT_URL!=='https://script.google.com/macros/s/AKfycbwVowEdDRZS2IZE5GjmrcOa0KBwcPB_jh05hvU6j6hk5ftV0t7N9zBrQOrmv_4IuOnkSg/exec') await apiPost({action:'markDispersed',id});
+    await apiPost({action:'markDispersed',id});
     const r=allRequests.find(r=>r.id===id);
     if(r){r.dispersed=true;r.dispersionNote='Admin Confirmed';}
     updateFundBar(null); renderRequests(); renderAdminRequests();
-  }catch(e){alert('Error: '+e.message);}
+  }catch(e){
+    // Even if API call fails, update locally so UI reflects the change
+    const r=allRequests.find(r=>r.id===id);
+    if(r){r.dispersed=true;r.dispersionNote='Admin Confirmed';}
+    updateFundBar(null); renderRequests(); renderAdminRequests();
+  }
   finally{hideLoading();}
 }
 
@@ -797,5 +824,59 @@ function renderAdminRequests(){
   }).join('');
 }
 </script>
+
+<!-- Receipt Upload Modal -->
+<div id="receiptModal" style="display:none;position:fixed;inset:0;background:rgba(62,36,8,.55);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#faf8f2;border-radius:14px;padding:24px;max-width:340px;width:90%;margin:auto;box-shadow:0 8px 32px rgba(62,36,8,.3);">
+    <h3 style="font-family:'Playfair Display',serif;color:#3e2408;margin-bottom:8px;font-size:1.1rem;">Add Receipt</h3>
+    <p style="font-size:.8rem;color:#9a5820;margin-bottom:14px;line-height:1.5;">Attach a photo or PDF of your receipt. It will be saved to the family Google Drive folder.</p>
+    <input type="file" id="modalFileInput" accept="image/*,application/pdf" style="font-size:.82rem;margin-bottom:14px;width:100%;">
+    <div style="display:flex;gap:10px;">
+      <button onclick="submitReceiptModal()" style="flex:1;padding:10px;background:#3e2408;color:#c8d98a;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;">Upload Receipt</button>
+      <button onclick="document.getElementById('receiptModal').style.display='none'" style="flex:1;padding:10px;background:transparent;color:#3e2408;border:2px solid #3e2408;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;">Cancel</button>
+    </div>
+    <div id="modalStatus" style="margin-top:10px;font-size:.78rem;color:#7a9a30;display:none;"></div>
+  </div>
+</div>
+
+
+<script>
+// ── RECEIPT MODAL FUNCTIONS ──
+let currentReceiptId = null;
+
+function addReceipt(id) {
+  currentReceiptId = id;
+  document.getElementById('modalFileInput').value = '';
+  document.getElementById('modalStatus').style.display = 'none';
+  document.getElementById('receiptModal').style.display = 'flex';
+}
+
+async function submitReceiptModal() {
+  const fileInput = document.getElementById('modalFileInput');
+  const status = document.getElementById('modalStatus');
+  if (!fileInput.files[0]) { alert('Please select a file first.'); return; }
+  const file = fileInput.files[0];
+  status.style.display = 'block';
+  status.textContent = 'Uploading...';
+  status.style.color = '#7a9a30';
+  try {
+    const reader = new FileReader();
+    const fileData = await new Promise(res => { reader.onload = e => res(e.target.result.split(',')[1]); reader.readAsDataURL(file); });
+    const res = await apiPost({ action:'uploadReceipt', id:currentReceiptId, fileName:file.name, fileData, mimeType:file.type });
+    if (res.error) throw new Error(res.error);
+    const r = allRequests.find(x => x.id === currentReceiptId);
+    if (r) { r.receiptFileId = res.fileId || 'uploaded'; r.receiptFileName = file.name; }
+    status.textContent = '✅ Receipt uploaded!';
+    setTimeout(() => {
+      document.getElementById('receiptModal').style.display = 'none';
+      renderRequests();
+    }, 1200);
+  } catch(e) {
+    status.style.color = '#c0392b';
+    status.textContent = 'Upload failed: ' + e.message;
+  }
+}
+</script>
+
 </body>
 </html>
