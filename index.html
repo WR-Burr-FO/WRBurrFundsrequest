@@ -22,10 +22,15 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Lato',sans-serif;background:linear-gradient(158deg,#d4e890 0%,#bdd070 45%,#a8c050 100%);min-height:100vh;color:var(--brown-dk);}
 
-.tabs{display:flex;background:var(--brown-dk);padding:6px 10px;gap:8px;overflow:hidden;}
-.tab-btn{flex:1;padding:9px 6px;border:2px solid rgba(200,217,138,.35);background:rgba(255,255,255,.05);color:rgba(255,255,255,0.65);font-family:'Lato',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;transition:.2s;border-radius:8px;margin:8px 5px;}
-.tab-btn.active{color:#ffffff;background:rgba(200,217,138,.25);border-color:#c8d98a;}
-.tab-btn:hover:not(.active){color:#ffffff;border-color:rgba(200,217,138,.65);background:rgba(255,255,255,.08);}
+.tabs{display:flex;background:var(--cream);padding:6px 10px;gap:8px;overflow:hidden;border-bottom:1px solid rgba(107,63,18,.15);}
+.tab-btn{flex:1;padding:9px 6px;border:2px solid var(--brown-md);background:var(--brown-md);color:rgba(255,255,255,.85);font-family:'Lato',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;transition:.2s;border-radius:8px;margin:8px 5px;box-shadow:0 2px 6px rgba(62,36,8,.18);}
+.tab-btn.active{color:#c8d98a;background:var(--brown-dk);border-color:var(--brown-dk);box-shadow:0 3px 10px rgba(62,36,8,.35);}
+.tab-btn:hover:not(.active){color:#ffffff;background:#7a4a18;border-color:#7a4a18;}
+.year-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.archive-bar{display:none;background:var(--brown-dk);color:#c8d98a;text-align:center;padding:10px 14px;font-size:.8rem;font-weight:700;letter-spacing:.3px;}
+.archive-bar a{color:#fff;margin-left:8px;}
+body.archive .archive-bar{display:block;}
+body.archive #tab-request{display:none;}
 
 .banner-wrap{width:100%;background:var(--green-bg);border-bottom:3px solid var(--brown-md);overflow:hidden;}
 .banner-wrap img{width:100%;max-height:110px;object-fit:cover;object-position:center;display:block;}
@@ -167,6 +172,10 @@ select.fc{cursor:pointer;}
 
 .helper{font-size:.72rem;color:var(--brown-lt);margin-top:3px;}
 .err{font-size:.72rem;color:var(--red);margin-top:3px;display:none;}
+.neg{color:var(--red)!important;}
+.badge.dec{background:rgba(192,57,43,.1);color:#9b2d20;}
+body.dec-mode .fam-only{display:none!important;}
+body:not(.dec-mode) .dec-only{display:none!important;}
 .divider{height:1px;background:rgba(168,191,96,.35);margin:18px 0;}
 .cond{display:none;}
 .cond.show{display:block;}
@@ -217,6 +226,7 @@ select.fc{cursor:pointer;}
   <button class="tab-btn active" onclick="showTab('request')" id="tab-request">📝 Request Funds</button>
   <button class="tab-btn" onclick="showTab('all')" id="tab-all">📋 All Requests</button>
 </div>
+<div class="archive-bar" id="archiveBar">📦 Viewing <span id="archiveYr"></span> archive (view only)<a href="?">Back to current year</a></div>
 
 <div class="app-wrap">
 <div class="card">
@@ -232,7 +242,7 @@ select.fc{cursor:pointer;}
   </div>
 
   <div class="fund-bar">
-    <div class="fund-stat"><div class="lbl" id="barPoolLbl">Total for 2026</div><div class="val hi" id="statPool">—</div></div>
+    <div class="fund-stat"><div class="lbl" id="barPoolLbl">Total</div><div class="val hi" id="statPool">—</div></div>
     <div class="fund-stat"><div class="lbl">Dispersed</div><div class="val" id="statUsed">—</div></div>
     <div class="fund-stat"><div class="lbl">Remaining</div><div class="val hi" id="statRem">—</div></div>
   </div>
@@ -244,14 +254,14 @@ select.fc{cursor:pointer;}
 
         <div class="notice dec" id="decNotice" style="display:none">
           <div class="ni">🎄</div>
-          <p><strong>December Request:</strong> Remaining balances may be requested above your normal allocation. Additional amounts require a justification and admin approval.</p>
+          <p><strong>December Request:</strong> You're requesting funds left over at the end of the year. December requests must be approved by the board. Fill out your request below, and we'll let you know as soon as possible whether it's been approved.</p>
         </div>
 
         <div class="sec-title"><span>👤</span> Your Information</div>
         <div class="fg"><label>Full Name <span class="req">*</span></label><input type="text" class="fc" id="rName" placeholder="e.g. Sarah Burr" oninput="updateProg()"></div>
         <div class="fg"><label>Email Address <span class="req">*</span></label><input type="email" class="fc" id="rEmail" placeholder="your@email.com" oninput="updateProg()"></div>
         <div class="fg">
-          <label>Family Branch <span class="req">*</span></label>
+          <label><span class="fam-only">Family Branch</span><span class="dec-only">Your Family</span> <span class="req">*</span></label>
           <select class="fc" id="rBranch" onchange="onBranch()">
             <option value="">— Select your branch —</option>
             <option value="ken_paula">Ken &amp; Paula Burr</option>
@@ -259,7 +269,7 @@ select.fc{cursor:pointer;}
             <option value="kyle_nicole">Kyle &amp; Nicole Kimzey</option>
           </select>
         </div>
-        <div class="cond" id="branchSec">
+        <div class="cond fam-only" id="branchSec">
           <div class="branch-grid" id="branchGrid"></div>
           <div class="helper" style="margin-top:7px;">Your branch's remaining allocation is highlighted.</div>
         </div>
@@ -274,13 +284,13 @@ select.fc{cursor:pointer;}
         <div class="fg">
           <label>Amount ($) <span class="req">*</span></label>
           <input type="number" class="fc" id="rAmount" placeholder="0.00" min="1" step="0.01" oninput="onAmount()">
-          <div class="err" id="amtErr">Amount exceeds available branch allocation. Only permitted in December.</div>
+          <div class="err" id="amtErr">Amount exceeds your family's remaining allocation.</div>
         </div>
         <div class="amt-box" id="amtDisplay" style="display:none">
           <div class="sub">Requesting</div>
           <div class="big" id="amtNum">$0.00</div>
         </div>
-        <div class="cond" id="overSec">
+        <div class="cond fam-only" id="overSec">
           <div class="fg"><label>Justification for Additional Amount <span class="req">*</span></label><textarea class="fc" id="rJust" placeholder="Explain why you are requesting above your branch allocation..."></textarea></div>
         </div>
 
@@ -333,8 +343,12 @@ select.fc{cursor:pointer;}
         <!-- ZELLE -->
         <div class="cond" id="zelleSec">
           <div class="fg">
-            <label>Your Zelle Phone / Email <span class="req">*</span></label>
-            <input type="text" class="fc" id="rZelle" placeholder="Phone number or email used for Zelle">
+            <label>Recipient's Name on Zelle <span class="req">*</span></label>
+            <input type="text" class="fc" id="rZelleName" placeholder="Name exactly as it appears on their Zelle account">
+          </div>
+          <div class="fg">
+            <label>Recipient's Zelle Phone or Email <span class="req">*</span></label>
+            <input type="text" class="fc" id="rZelle" placeholder="Phone number or email on their Zelle account">
           </div>
         </div>
 
@@ -366,7 +380,7 @@ select.fc{cursor:pointer;}
     <div class="success" id="successView">
       <div class="ck">✓</div>
       <h2>Request Submitted!</h2>
-      <p>Your request has been received and recorded.</p>
+      <p id="succMsg">Your request has been received and recorded.</p>
       <div class="ref-tag" id="refTag"></div>
       <p id="succDetail"></p>
       <div class="s-notice" id="venmoReminderNotice" style="display:none">
@@ -387,9 +401,10 @@ select.fc{cursor:pointer;}
           <div class="filter-chip"     id="chip-done"    onclick="setFilter('done')">✓ Dispersed</div>
         </div>
         <div class="filter-row">
-          <div class="filter-chip"     id="chip-kp"      onclick="setFilter('ken_paula')">Ken &amp; Paula</div>
-          <div class="filter-chip"     id="chip-rc"      onclick="setFilter('rob_cheryl')">Rob &amp; Cheryl</div>
-          <div class="filter-chip"     id="chip-kn"      onclick="setFilter('kyle_nicole')">Kyle &amp; Nicole</div>
+          <div class="filter-chip dec-only" id="chip-dec" onclick="setFilter('december')">🎄 December</div>
+          <div class="filter-chip fam-only" id="chip-kp"      onclick="setFilter('ken_paula')">Ken &amp; Paula</div>
+          <div class="filter-chip fam-only" id="chip-rc" onclick="setFilter('rob_cheryl')">Rob &amp; Cheryl</div>
+          <div class="filter-chip fam-only" id="chip-kn"      onclick="setFilter('kyle_nicole')">Kyle &amp; Nicole</div>
         </div>
       </div>
       <div id="reqList"><div class="empty-state"><div class="ei">🌱</div><p>Loading requests...</p></div></div>
@@ -421,6 +436,8 @@ select.fc{cursor:pointer;}
     </div>
     <div class="helper" style="margin-bottom:10px;">Per-branch: <strong id="adminPer">$0</strong></div>
     <button class="admin-save" onclick="saveAdmin()">💾 Save Fund Settings</button>
+    <div class="sec-title" style="margin-top:4px;"><span>📦</span> See Past Years</div>
+    <div class="year-pills" id="yearPills"></div>
     <div class="sec-title" style="margin-top:4px;"><span>📋</span> Pending Requests</div>
     <div id="adminReqList"><div class="empty-state"><div class="ei">📋</div><p>Loading...</p></div></div>
   </div>
@@ -449,8 +466,19 @@ const PRELOADED_2026 = [{"id": "REF-2026-001", "date": "2026-01-15T20:53:22Z", "
 const PRELOADED_FUND = { fundTotal: 1133907.37 };
 
 const ADMIN_PW   = 'Meemaw0!';
-const YEAR    = new Date().getFullYear();
-const IS_DEC  = new Date().getMonth() === 11;
+// Year rolls over automatically on Jan 1. View a past year with ?year=2026
+const YEAR_OVERRIDE = parseInt(new URLSearchParams(location.search).get('year'),10);
+const YEAR    = YEAR_OVERRIDE>2000 ? YEAR_OVERRIDE : new Date().getFullYear();
+// December mode: from midnight Nov 30 (Utah time) through Dec 31, family requests
+// close and only December (leftover-funds) requests are taken.
+// Preview either mode with ?dec=1 or ?dec=0 on the URL.
+const TZ = 'America/Denver';
+function utahParts(d){const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'numeric'}).formatToParts(new Date(d));return{y:+p.find(x=>x.type==='year').value,m:+p.find(x=>x.type==='month').value};}
+const DEC_OVERRIDE = new URLSearchParams(location.search).get('dec');
+const IS_ARCHIVE = YEAR < new Date().getFullYear();
+const IS_DEC = IS_ARCHIVE ? false : DEC_OVERRIDE==='1' ? true : DEC_OVERRIDE==='0' ? false : utahParts(Date.now()).m === 12;
+// A request is a December request if it was made in December (Utah time) or tagged as one.
+function isDecReq(r){ if(r.requestType==='december') return true; if(!r.date) return false; return utahParts(r.date).m===12; }
 const BRANCH_NAMES = { ken_paula:'Ken & Paula Burr', rob_cheryl:'Rob & Cheryl Burr', kyle_nicole:'Kyle & Nicole Kimzey' };
 
 let fundSettings  = { fundTotal: 0 };
@@ -463,7 +491,21 @@ let adminLoggedIn = false;
 
 // --- INIT ---
 document.getElementById('yearLabel').textContent = YEAR;
-if (IS_DEC) document.getElementById('decNotice').style.display = 'flex';
+if (IS_ARCHIVE) {
+  document.body.classList.add('archive');
+  document.getElementById('archiveYr').textContent = YEAR;
+  document.getElementById('pane-request').style.display='none';
+  document.getElementById('pane-all').style.display='block';
+  document.getElementById('tab-all').classList.add('active');
+  document.getElementById('tab-request').classList.remove('active');
+}
+renderYearPills();
+if (IS_DEC) {
+  document.body.classList.add('dec-mode');
+  document.getElementById('decNotice').style.display = 'flex';
+  document.getElementById('tab-request').textContent = '🎄 December Request';
+  document.getElementById('subBtn').textContent = '🎄 Submit December Request';
+}
 
 // Images are already defined above — set them now
 document.getElementById('iconImg').src   = 'data:image/png;base64,' + ICON_B64;
@@ -482,8 +524,9 @@ async function loadAll() {
   // Always start with preloaded 2026 data — it's the source of truth until
   // Google Sheets is confirmed set up. Try to fetch live data; if it fails
   // (sheet not set up yet), silently fall back to preloaded data.
-  fundSettings = PRELOADED_FUND;
-  allRequests = [...PRELOADED_2026];
+  const useBackup = YEAR===2026;
+  fundSettings = useBackup ? PRELOADED_FUND : { fundTotal: 0 };
+  allRequests = useBackup ? [...PRELOADED_2026] : [];
   updateFundBar(null); renderRequests();
   try {
     const [settings,requests] = await Promise.all([
@@ -491,11 +534,11 @@ async function loadAll() {
       apiFetch({action:'getRequests',year:YEAR})
     ]);
     // Only replace if the sheet actually returned data
-    if (requests && requests.requests && requests.requests.length > 0) {
-      fundSettings = settings;
-      allRequests = requests.requests;
-      updateFundBar(null); renderRequests();
+    if (settings && Number(settings.fundTotal) > 0) fundSettings = settings;
+    if (requests && Array.isArray(requests.requests) && (requests.requests.length > 0 || !useBackup)) {
+      allRequests = requests.requests.filter(r => !r.date || new Date(r.date).getFullYear() === YEAR);
     }
+    updateFundBar(null); renderRequests();
   } catch(e){
     // Sheet not set up yet — preloaded data already shown, just continue
     console.log('Using preloaded data:', e.message);
@@ -507,15 +550,45 @@ async function loadAll() {
 function getFundStats() {
   const pool=Math.round((fundSettings.fundTotal||0)*0.05*100)/100;
   const perBranch=Math.round(pool/3*100)/100;
+  const r2=n=>Math.round(n*100)/100;
   const spent={ken_paula:0,rob_cheryl:0,kyle_nicole:0};
-  allRequests.forEach(r=>{ if(r.dispersed) spent[r.branch]=(spent[r.branch]||0)+Number(r.amount); });
-  const totalSpent=Object.values(spent).reduce((a,b)=>a+b,0);
+  let decSpent=0;
+  allRequests.forEach(r=>{ if(!r.dispersed) return; if(isDecReq(r)) decSpent+=Number(r.amount); else spent[r.branch]=(spent[r.branch]||0)+Number(r.amount); });
+  const totalSpent=r2(Object.values(spent).reduce((a,b)=>a+b,0));
   const remaining={};
-  Object.keys(BRANCH_NAMES).forEach(b=>{ remaining[b]=Math.max(0,Math.round((perBranch-(spent[b]||0))*100)/100); });
-  return {pool,perBranch,totalSpent,totalRemaining:pool-totalSpent,remaining};
+  Object.keys(BRANCH_NAMES).forEach(b=>{ remaining[b]=r2(perBranch-(spent[b]||0)); }); // can go negative
+  const leftover=r2(pool-totalSpent);            // what's left for December after family requests
+  decSpent=r2(decSpent);
+  return {pool,perBranch,spent,totalSpent,totalRemaining:r2(pool-totalSpent),remaining,leftover,decSpent,decRemaining:r2(leftover-decSpent)};
 }
-function fmt(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function updateFundBar(branch){const s=getFundStats();const lbl=document.getElementById('barPoolLbl');if(branch&&BRANCH_NAMES[branch]){const brDisp=allRequests.filter(r=>r.branch===branch&&r.dispersed).reduce((a,r)=>a+Number(r.amount),0);lbl.textContent='Family Total for 2026';document.getElementById('statPool').textContent=fmt(s.perBranch);document.getElementById('statUsed').textContent=fmt(brDisp);document.getElementById('statRem').textContent=fmt(s.remaining[branch]);}else{lbl.textContent='Total for 2026';document.getElementById('statPool').textContent=fmt(s.pool);document.getElementById('statUsed').textContent=fmt(s.totalSpent);document.getElementById('statRem').textContent=fmt(s.totalRemaining);}}
+function fmt(n){n=Number(n||0);const t='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return n<-0.004?'−'+t:t;}
+function setStat(id,n){const el=document.getElementById(id);el.textContent=fmt(n);el.classList.toggle('neg',n<-0.004);}
+function negCls(n){return n<-0.004?' neg':'';}
+function updateFundBar(branch){
+  const s=getFundStats();const lbl=document.getElementById('barPoolLbl');
+  const used=document.getElementById('statUsed').previousElementSibling;
+  if(branch&&BRANCH_NAMES[branch]){
+    lbl.textContent='Family Total for '+YEAR; used.textContent='Dispersed';
+    setStat('statPool',s.perBranch); setStat('statUsed',s.spent[branch]||0); setStat('statRem',s.remaining[branch]);
+  }else if(branch==='december'||(IS_DEC&&!branch)){
+    lbl.textContent='Left Over for '+YEAR; used.textContent='Dec. Dispersed';
+    setStat('statPool',s.leftover); setStat('statUsed',s.decSpent); setStat('statRem',s.decRemaining);
+  }else{
+    lbl.textContent='Total for '+YEAR; used.textContent='Dispersed';
+    setStat('statPool',s.pool); setStat('statUsed',s.totalSpent+s.decSpent); setStat('statRem',s.decRemaining);
+  }
+}
+
+// --- PAST YEARS (admin) ---
+function renderYearPills(){
+  const now=new Date().getFullYear(), box=document.getElementById('yearPills'); if(!box) return;
+  let html='';
+  for(let y=now;y>=2026;y--){ // first year of the app is 2026
+    const href = y===now ? '?' : '?year='+y;
+    html+=`<a class="filter-chip${y===YEAR?' act':''}" style="text-decoration:none" href="${href}">${y}${y===now?' (current)':''}</a>`;
+  }
+  box.innerHTML=html;
+}
 
 // --- TABS ---
 function showTab(tab){
@@ -531,7 +604,7 @@ function onBranch(){
   sec.classList.add('show');
   const s=getFundStats();
   document.getElementById('branchGrid').innerHTML=Object.keys(BRANCH_NAMES).map(br=>`
-    <div class="bc${br===b?' me':''}"><div class="bn">${BRANCH_NAMES[br].replace(' Burr','').replace(' Kimzey','')}</div><div class="bv">${fmt(s.remaining[br])}</div></div>`).join('');
+    <div class="bc${br===b?' me':''}"><div class="bn">${BRANCH_NAMES[br].replace(' Burr','').replace(' Kimzey','')}</div><div class="bv${negCls(s.remaining[br])}">${fmt(s.remaining[br])}</div></div>`).join('');
   onAmount(); updateProg();
 }
 
@@ -570,9 +643,8 @@ function onAmount(){
   const b=document.getElementById('rBranch').value;
   if(b&&amt>0){
     const s=getFundStats();
-    if(amt>s.remaining[b]){
-      if(IS_DEC){document.getElementById('amtErr').style.display='none';document.getElementById('overSec').classList.add('show');}
-      else{document.getElementById('amtErr').style.display='block';document.getElementById('overSec').classList.remove('show');}
+    if(amt>s.remaining[b]&&!IS_DEC){
+      document.getElementById('amtErr').style.display='block';document.getElementById('overSec').classList.remove('show');
     }else{document.getElementById('amtErr').style.display='none';document.getElementById('overSec').classList.remove('show');}
   }
   updateProg();
@@ -619,9 +691,8 @@ async function submitRequest(){
   }
 
   const s=getFundStats();
-  if(amount>s.remaining[branch]&&!IS_DEC){alert('Amount exceeds your branch allocation. Only permitted in December.');return;}
-  if(amount>s.remaining[branch]&&IS_DEC&&!v('rJust')){alert('Please provide justification for the additional amount.');return;}
-  if(selPayment==='zelle'&&!v('rZelle')){alert('Please enter your Zelle phone number or email.');return;}
+  if(amount>s.remaining[branch]&&!IS_DEC){alert("Amount exceeds your family's remaining allocation.");return;}
+  if(selPayment==='zelle'&&(!v('rZelleName')||!v('rZelle'))){alert("Please enter the recipient's name and the phone number or email on their Zelle account.");return;}
   if(selPayment==='check'&&(!v('rPayTo')||!v('rAddr'))){alert('Please complete all check information.');return;}
 
   const body={
@@ -630,10 +701,13 @@ async function submitRequest(){
     payment:selPayment,
     venmoMode:selVenmoMode,
     venmoId:v('rVenmoId'),
-    zelleContact:v('rZelle'),
+    zelleContact:selPayment==='zelle'?(v('rZelleName')+' · '+v('rZelle')):'',
+    zelleName:v('rZelleName'),
+    year:YEAR,
     payableTo:v('rPayTo'),
     mailAddress:v('rAddr'),
-    justification:v('rJust')
+    justification:v('rJust'),
+    requestType:IS_DEC?'december':'family'
   };
 
   showLoading('Submitting request...');
@@ -655,7 +729,8 @@ async function submitRequest(){
     document.getElementById('formView').style.display='none';
     document.getElementById('successView').style.display='block';
     document.getElementById('refTag').textContent=newId;
-    document.getElementById('succDetail').textContent=BRANCH_NAMES[branch]+' · '+fmt(amount)+' · '+selPayment.replace('_',' ').toUpperCase();
+    document.getElementById('succDetail').textContent=(IS_DEC?'December · ':'')+BRANCH_NAMES[branch]+' · '+fmt(amount)+' · '+selPayment.replace('_',' ').toUpperCase();
+    document.getElementById('succMsg').textContent=IS_DEC?"Your December request has been sent to the board. We'll let you know as soon as possible whether it's been approved.":'Your request has been received and recorded.';
     // Show Venmo reminder only for reimbursement
     document.getElementById('venmoReminderNotice').style.display=(selPayment==='venmo'&&selVenmoMode==='reimburse')?'block':'none';
     document.getElementById('progFill').style.width='100%';
@@ -668,7 +743,7 @@ function resetForm(){
   document.getElementById('formView').style.display='block';
   document.getElementById('successView').style.display='none';
   document.getElementById('progFill').style.width='0%';
-  ['rName','rEmail','rProject','rDesc','rAmount','rVenmoId','rZelle','rPayTo','rAddr','rJust'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['rName','rEmail','rProject','rDesc','rAmount','rVenmoId','rZelleName','rZelle','rPayTo','rAddr','rJust'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('rBranch').value='';
   selPayment=''; selVenmoMode=''; selectedFile=null;
   ['pay_cc','pay_check','pay_venmo','pay_zelle'].forEach(id=>document.getElementById(id).classList.remove('sel'));
@@ -689,27 +764,38 @@ function resetForm(){
 function renderBranchSummary(f) {
   const box = document.getElementById('branchSummaryBox');
   const isBranch = ['ken_paula','rob_cheryl','kyle_nicole'].includes(f);
-  if (!isBranch) { box.innerHTML = ''; updateFundBar(null); return; }
   const s = getFundStats();
-  const brReqs = allRequests.filter(r => r.branch === f);
-  const brDisp = brReqs.filter(r => r.dispersed).reduce((a,r) => a + Number(r.amount), 0);
+  if (f==='december') {
+    updateFundBar('december');
+    box.innerHTML = `<div class="branch-summary">
+    <div class="bs-title">🎄 December Requests — ${YEAR}</div>
+    <div class="bs-grid">
+      <div class="bs-card"><div class="bl">Left Over for ${YEAR}</div><div class="bv hi${negCls(s.leftover)}">${fmt(s.leftover)}</div></div>
+      <div class="bs-card"><div class="bl">Dispersed</div><div class="bv sp">${fmt(s.decSpent)}</div></div>
+      <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi${negCls(s.decRemaining)}">${fmt(s.decRemaining)}</div></div>
+    </div>
+  </div>`;
+    return;
+  }
+  if (!isBranch) { box.innerHTML = ''; updateFundBar(null); return; }
+  const brDisp = s.spent[f] || 0;
   updateFundBar(f);
   box.innerHTML = `<div class="branch-summary">
-    <div class="bs-title">${BRANCH_NAMES[f]} — 2026</div>
+    <div class="bs-title">${BRANCH_NAMES[f]} — ${YEAR}</div>
     <div class="bs-grid">
-      <div class="bs-card"><div class="bl">Family Total for 2026</div><div class="bv hi">${fmt(s.perBranch)}</div></div>
+      <div class="bs-card"><div class="bl">Family Total for ${YEAR}</div><div class="bv hi">${fmt(s.perBranch)}</div></div>
       <div class="bs-card"><div class="bl">Dispersed</div><div class="bv sp">${fmt(brDisp)}</div></div>
-      <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi">${fmt(s.remaining[f])}</div></div>
+      <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi${negCls(s.remaining[f])}">${fmt(s.remaining[f])}</div></div>
     </div>
   </div>`;
 }
 
 function setFilter(f){
   currentFilter=f;
-  ['all','pending','done','kp','rc','kn'].forEach(id=>document.getElementById('chip-'+id).classList.remove('act'));
-  const m={all:'all',pending:'pending',done:'done',ken_paula:'kp',rob_cheryl:'rc',kyle_nicole:'kn'};
+  ['all','pending','done','dec','kp','rc','kn'].forEach(id=>document.getElementById('chip-'+id).classList.remove('act'));
+  const m={all:'all',pending:'pending',done:'done',december:'dec',ken_paula:'kp',rob_cheryl:'rc',kyle_nicole:'kn'};
   document.getElementById('chip-'+(m[f]||f)).classList.add('act');
-  const isBranch=['ken_paula','rob_cheryl','kyle_nicole'].includes(f);
+  const isBranch=['ken_paula','rob_cheryl','kyle_nicole','december'].includes(f);
   updateFundBar(isBranch ? f : null);
   renderRequests();
 }
@@ -719,7 +805,8 @@ function renderRequests(){
   let reqs=[...allRequests].sort((a,b)=>new Date(b.date)-new Date(a.date));
   if(currentFilter==='pending') reqs=reqs.filter(r=>!r.dispersed);
   else if(currentFilter==='done') reqs=reqs.filter(r=>r.dispersed);
-  else if(['ken_paula','rob_cheryl','kyle_nicole'].includes(currentFilter)) reqs=reqs.filter(r=>r.branch===currentFilter);
+  else if(currentFilter==='december') reqs=reqs.filter(isDecReq);
+  else if(['ken_paula','rob_cheryl','kyle_nicole'].includes(currentFilter)) reqs=reqs.filter(r=>r.branch===currentFilter&&!isDecReq(r));
 
   if(!reqs.length){list.innerHTML='<div class="empty-state"><div class="ei">🌱</div><p>No requests found.</p></div>';return;}
 
@@ -737,7 +824,7 @@ function renderRequests(){
       <div class="req-meta"><span>${r.name||''}</span><span>${BRANCH_NAMES[r.branch]||r.branch||''}</span><span>${dateStr}</span><span>${payLabel}</span></div>
       ${r.description?`<div class="req-desc">${r.description}</div>`:''}
       <div class="req-foot">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge}${receiptHtml}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isDecReq(r)?'<span class="badge dec">🎄 December</span>':''}${badge}${receiptHtml}</div>
         ${adminLoggedIn&&!r.dispersed?`<button class="mark-btn" onclick="adminMark('${r.id}')">Mark Dispersed ✓</button>`:''}
       </div>
     </div>`;
@@ -810,7 +897,7 @@ function renderAdminRequests(){
     else payDetail=r.payment;
     return `<div class="req-card">
       <div class="req-top"><div class="req-project">${r.project}</div><div class="req-amount">${fmt(r.amount)}</div></div>
-      <div class="req-meta"><span>${r.name}</span><span>${BRANCH_NAMES[r.branch]||r.branch}</span><span>${dateStr}</span></div>
+      <div class="req-meta"><span>${r.name}</span><span>${BRANCH_NAMES[r.branch]||r.branch}</span><span>${dateStr}</span>${isDecReq(r)?'<span>🎄 DECEMBER — needs board approval</span>':''}</div>
       <div class="req-meta" style="margin-top:4px;"><span style="font-weight:700;color:var(--brown-md);">${payDetail}</span></div>
       ${r.description?`<div class="req-desc">${r.description}</div>`:''}
       ${r.justification?`<div class="req-desc" style="color:var(--brown-lt);margin-top:4px;"><em>Justification: ${r.justification}</em></div>`:''}
