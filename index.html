@@ -643,7 +643,9 @@ function onAmount(){
   const b=document.getElementById('rBranch').value;
   if(b&&amt>0){
     const s=getFundStats();
-    if(amt>s.remaining[b]&&!IS_DEC){
+    const msg=overLimitMsg(amt,b);
+    if(msg){
+      document.getElementById('amtErr').textContent=msg;
       document.getElementById('amtErr').style.display='block';document.getElementById('overSec').classList.remove('show');
     }else{document.getElementById('amtErr').style.display='none';document.getElementById('overSec').classList.remove('show');}
   }
@@ -670,6 +672,15 @@ function updateProg(){
   document.getElementById('progFill').style.width=Math.min(100,Math.round(n/9*100))+'%';
 }
 
+// --- LIMIT: can't request more than what's left (family total, or December funds in December) ---
+function availableFor(branch){ const s=getFundStats(); return IS_DEC ? s.decRemaining : s.remaining[branch]; }
+function overLimitMsg(amount,branch){
+  const avail=Math.max(0,availableFor(branch));
+  if(Math.round(amount*100) <= Math.round(avail*100)) return '';
+  if(avail<=0) return IS_DEC ? 'There are no December funds remaining.' : 'There are no funds remaining for your family this year.';
+  return 'You are requesting more than is available. Please adjust your amount to be '+fmt(avail)+' or less.';
+}
+
 // --- SUBMIT ---
 async function submitRequest(){
   const v=id=>document.getElementById(id).value.trim();
@@ -691,7 +702,8 @@ async function submitRequest(){
   }
 
   const s=getFundStats();
-  if(amount>s.remaining[branch]&&!IS_DEC){alert("Amount exceeds your family's remaining allocation.");return;}
+  const overMsg=overLimitMsg(amount,branch);
+  if(overMsg){alert(overMsg);return;}
   if(selPayment==='zelle'&&(!v('rZelleName')||!v('rZelle'))){alert("Please enter the recipient's name and the phone number or email on their Zelle account.");return;}
   if(selPayment==='check'&&(!v('rPayTo')||!v('rAddr'))){alert('Please complete all check information.');return;}
 
