@@ -43,7 +43,8 @@ body.archive #tab-request{display:none;}
 .card-head h1{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--green-bg);line-height:1.2;}
 .card-head p{font-size:.72rem;color:rgba(200,217,138,.65);margin-top:3px;font-weight:300;letter-spacing:.5px;}
 
-.fund-bar{background:linear-gradient(90deg,#f5f0e6,#ede8d8);border-bottom:2px solid rgba(168,191,96,.35);padding:11px 20px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;}
+.fund-bar{background:linear-gradient(90deg,#f5f0e6,#ede8d8);border-bottom:2px solid rgba(168,191,96,.35);padding:11px 14px;display:flex;justify-content:space-around;align-items:flex-start;gap:8px;}
+.fund-stat{flex:1 1 0;min-width:0;text-align:center;}
 .fund-stat .lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.9px;color:var(--brown-lt);font-weight:700;}
 .fund-stat .val{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--brown-dk);font-weight:700;text-align:center;}
 .fund-stat .val.hi{color:var(--green-dark);}
@@ -173,6 +174,8 @@ select.fc{cursor:pointer;}
 .helper{font-size:.72rem;color:var(--brown-lt);margin-top:3px;}
 .err{font-size:.72rem;color:var(--red);margin-top:3px;display:none;}
 .neg{color:var(--red)!important;}
+.pend{font-size:.62rem;color:var(--brown-lt);font-weight:700;text-align:center;margin-top:2px;line-height:1.25;}
+.pend:empty{display:none;}
 .badge.dec{background:rgba(192,57,43,.1);color:#9b2d20;}
 body.dec-mode .fam-only{display:none!important;}
 body:not(.dec-mode) .dec-only{display:none!important;}
@@ -244,7 +247,7 @@ body:not(.dec-mode) .dec-only{display:none!important;}
   <div class="fund-bar">
     <div class="fund-stat"><div class="lbl" id="barPoolLbl">Total</div><div class="val hi" id="statPool">—</div></div>
     <div class="fund-stat"><div class="lbl">Dispersed</div><div class="val" id="statUsed">—</div></div>
-    <div class="fund-stat"><div class="lbl">Remaining</div><div class="val hi" id="statRem">—</div></div>
+    <div class="fund-stat"><div class="lbl">Remaining</div><div class="val hi" id="statRem">—</div><div class="pend" id="statPend"></div></div>
   </div>
 
   <!-- REQUEST TAB -->
@@ -386,7 +389,7 @@ body:not(.dec-mode) .dec-only{display:none!important;}
       <div class="s-notice" id="venmoReminderNotice" style="display:none">
         📱 <strong>Reminder:</strong> Don't forget to send a Venmo request to <strong>@nkimzey</strong> for the amount above.
       </div>
-      <div class="s-notice">🧾 <strong>Receipt saved</strong> to the family Google Drive folder.</div>
+      <div class="s-notice" id="receiptSavedNotice" style="display:none">🧾 <strong>Receipt saved</strong> to the family Google Drive folder.</div>
       <button class="new-btn" onclick="resetForm()">Submit Another Request</button>
     </div>
   </div>
@@ -486,6 +489,7 @@ let allRequests   = [];
 let selPayment    = '';
 let selVenmoMode  = ''; // 'reimburse' or 'thirdparty'
 let selectedFile  = null;
+let uploadedWithRequest = null;
 let currentFilter = 'all';
 let adminLoggedIn = false;
 
@@ -552,29 +556,36 @@ function getFundStats() {
   const perBranch=Math.round(pool/3*100)/100;
   const r2=n=>Math.round(n*100)/100;
   const spent={ken_paula:0,rob_cheryl:0,kyle_nicole:0};
-  let decSpent=0;
-  allRequests.forEach(r=>{ if(!r.dispersed) return; if(isDecReq(r)) decSpent+=Number(r.amount); else spent[r.branch]=(spent[r.branch]||0)+Number(r.amount); });
+  let decSpent=0, decPending=0;
+  // Family requests are already approved, so they count as used the moment they're submitted (paid or not).
+  // December requests only count once dispersed; pending ones are shown separately.
+  allRequests.forEach(r=>{
+    const amt=Number(r.amount)||0;
+    if(isDecReq(r)){ if(r.dispersed) decSpent+=amt; else decPending+=amt; }
+    else spent[r.branch]=(spent[r.branch]||0)+amt;
+  });
   const totalSpent=r2(Object.values(spent).reduce((a,b)=>a+b,0));
   const remaining={};
   Object.keys(BRANCH_NAMES).forEach(b=>{ remaining[b]=r2(perBranch-(spent[b]||0)); }); // can go negative
   const leftover=r2(pool-totalSpent);            // what's left for December after family requests
-  decSpent=r2(decSpent);
-  return {pool,perBranch,spent,totalSpent,totalRemaining:r2(pool-totalSpent),remaining,leftover,decSpent,decRemaining:r2(leftover-decSpent)};
+  decSpent=r2(decSpent); decPending=r2(decPending);
+  return {pool,perBranch,spent,totalSpent,totalRemaining:r2(pool-totalSpent),remaining,leftover,decSpent,decPending,decRemaining:r2(leftover-decSpent)};
 }
 function fmt(n){n=Number(n||0);const t='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return n<-0.004?'−'+t:t;}
+function setPend(n){document.getElementById('statPend').textContent=n>0?fmt(n)+' in pending requests':'';}
 function setStat(id,n){const el=document.getElementById(id);el.textContent=fmt(n);el.classList.toggle('neg',n<-0.004);}
 function negCls(n){return n<-0.004?' neg':'';}
 function updateFundBar(branch){
   const s=getFundStats();const lbl=document.getElementById('barPoolLbl');
   const used=document.getElementById('statUsed').previousElementSibling;
   if(branch&&BRANCH_NAMES[branch]){
-    lbl.textContent='Family Total for '+YEAR; used.textContent='Dispersed';
+    lbl.textContent='Family Total for '+YEAR; used.textContent='Approved'; setPend(0);
     setStat('statPool',s.perBranch); setStat('statUsed',s.spent[branch]||0); setStat('statRem',s.remaining[branch]);
   }else if(branch==='december'||(IS_DEC&&!branch)){
-    lbl.textContent='Left Over for '+YEAR; used.textContent='Dec. Dispersed';
+    lbl.textContent='Left Over for '+YEAR; used.textContent='Dec. Dispersed'; setPend(s.decPending);
     setStat('statPool',s.leftover); setStat('statUsed',s.decSpent); setStat('statRem',s.decRemaining);
   }else{
-    lbl.textContent='Total for '+YEAR; used.textContent='Dispersed';
+    lbl.textContent='Total for '+YEAR; used.textContent='Used'; setPend(s.decPending);
     setStat('statPool',s.pool); setStat('statUsed',s.totalSpent+s.decSpent); setStat('statRem',s.decRemaining);
   }
 }
@@ -659,7 +670,7 @@ function onFile(input){
   document.getElementById('uzText').style.display='none';
   document.getElementById('uzFile').style.display='block';
   document.getElementById('uzFile').textContent='📎 '+file.name;
-  document.getElementById('receiptErr').style.display='none';
+  (document.getElementById('receiptErr')||{style:{}}).style.display='none';
   updateProg();
 }
 
@@ -724,7 +735,7 @@ async function submitRequest(){
 
   showLoading('Submitting request...');
   document.getElementById('subBtn').disabled=true;
-  let newId=null;
+  let newId=null; uploadedWithRequest=null;
 
   try{
     if(true){
@@ -735,7 +746,8 @@ async function submitRequest(){
       showLoading('Uploading receipt to Google Drive...');
       const reader=new FileReader();
       const fileData=await new Promise(res=>{reader.onload=e=>res(e.target.result.split(',')[1]);reader.readAsDataURL(selectedFile);});
-      await apiPost({action:'uploadReceipt',id:newId,fileName:selectedFile.name,fileData,mimeType:selectedFile.type});
+      const up=await apiPost({action:'uploadReceipt',id:newId,fileName:selectedFile.name,fileData,mimeType:selectedFile.type});
+      uploadedWithRequest={id:newId,fileId:up&&up.fileId,name:selectedFile.name};
     }
 
     document.getElementById('formView').style.display='none';
@@ -746,7 +758,10 @@ async function submitRequest(){
     // Show Venmo reminder only for reimbursement
     document.getElementById('venmoReminderNotice').style.display=(selPayment==='venmo'&&selVenmoMode==='reimburse')?'block':'none';
     document.getElementById('progFill').style.width='100%';
+    document.getElementById('receiptSavedNotice').style.display=uploadedWithRequest?'block':'none';
     updateFundBar(null);
+    loadAll();
+    if(uploadedWithRequest){ currentReceiptId=uploadedWithRequest.id; receiptsThisRound=0; askAnother(); }
   }catch(e){alert('Submission error: '+e.message);}
   finally{hideLoading();document.getElementById('subBtn').disabled=false;}
 }
@@ -763,12 +778,19 @@ function resetForm(){
   ['branchSec','venmoSec','venmoReimburseSec','venmoThirdSec','zelleSec','checkSec','overSec'].forEach(id=>document.getElementById(id).classList.remove('show'));
   document.getElementById('amtDisplay').style.display='none';
   document.getElementById('amtErr').style.display='none';
-  document.getElementById('receiptErr').style.display='none';
+  (document.getElementById('receiptErr')||{style:{}}).style.display='none';
   document.getElementById('uploadZone').classList.remove('has-file');
   document.getElementById('uzText').style.display='block';
   document.getElementById('uzFile').style.display='none';
   document.getElementById('fileInput').value='';
   updateFundBar(null);
+}
+
+// --- RECEIPTS (a request can have several; ids are stored comma-separated) ---
+function receiptIds(r){ return String(r.receiptFileId||'').split(',').map(x=>x.trim()).filter(x=>x&&x!=='legacy'&&x!=='uploaded'); }
+function receiptLinks(r){
+  const ids=receiptIds(r);
+  return ids.map((id,i)=>`<a class="receipt-link" href="https://drive.google.com/file/d/${id}/view" target="_blank">🧾 ${ids.length>1?'Receipt '+(i+1):'View Receipt'}</a>`).join('');
 }
 
 // --- REQUESTS LIST ---
@@ -784,7 +806,7 @@ function renderBranchSummary(f) {
     <div class="bs-grid">
       <div class="bs-card"><div class="bl">Left Over for ${YEAR}</div><div class="bv hi${negCls(s.leftover)}">${fmt(s.leftover)}</div></div>
       <div class="bs-card"><div class="bl">Dispersed</div><div class="bv sp">${fmt(s.decSpent)}</div></div>
-      <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi${negCls(s.decRemaining)}">${fmt(s.decRemaining)}</div></div>
+      <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi${negCls(s.decRemaining)}">${fmt(s.decRemaining)}</div>${s.decPending>0?`<div class="pend">${fmt(s.decPending)} in pending requests</div>`:''}</div>
     </div>
   </div>`;
     return;
@@ -796,7 +818,7 @@ function renderBranchSummary(f) {
     <div class="bs-title">${BRANCH_NAMES[f]} — ${YEAR}</div>
     <div class="bs-grid">
       <div class="bs-card"><div class="bl">Family Total for ${YEAR}</div><div class="bv hi">${fmt(s.perBranch)}</div></div>
-      <div class="bs-card"><div class="bl">Dispersed</div><div class="bv sp">${fmt(brDisp)}</div></div>
+      <div class="bs-card"><div class="bl">Approved</div><div class="bv sp">${fmt(brDisp)}</div></div>
       <div class="bs-card"><div class="bl">Remaining</div><div class="bv hi${negCls(s.remaining[f])}">${fmt(s.remaining[f])}</div></div>
     </div>
   </div>`;
@@ -826,7 +848,8 @@ function renderRequests(){
     const dateStr=new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     const isAuto=r.dispersionNote==='Auto (CC)';
     const badge=r.dispersed?`<span class="badge ${isAuto?'autocc':'dispersed'}">${isAuto?'✓ Auto CC':'✓ Dispersed'}</span>`:'<span class="badge pending">⏳ Pending</span>';
-    const receiptHtml=r.receiptFileId && r.receiptFileId!=='legacy'?`<a class="receipt-link" href="https://drive.google.com/file/d/${r.receiptFileId}/view" target="_blank">🧾 View Receipt</a>`:r.receiptFileId==='legacy'?'':`<button class="add-receipt-btn" onclick="addReceipt('${r.id}')">📎 Add Receipt</button>`;
+    const hasRc=receiptIds(r).length>0;
+    const receiptHtml=r.receiptFileId==='legacy'?'':receiptLinks(r)+`<button class="add-receipt-btn" onclick="addReceipt('${r.id}')">📎 ${hasRc?'Add Another':'Add Receipt'}</button>`;
     // Build payment label
     let payLabel=(r.payment||'').replace('_',' ').toUpperCase();
     if(r.payment==='venmo'&&r.venmoMode==='reimburse') payLabel='VENMO (Reimburse)';
@@ -914,7 +937,7 @@ function renderAdminRequests(){
       ${r.description?`<div class="req-desc">${r.description}</div>`:''}
       ${r.justification?`<div class="req-desc" style="color:var(--brown-lt);margin-top:4px;"><em>Justification: ${r.justification}</em></div>`:''}
       <div class="req-foot">
-        ${r.receiptFileId?`<a class="receipt-link" href="https://drive.google.com/file/d/${r.receiptFileId}/view" target="_blank">🧾 View Receipt</a>`:''}
+        ${receiptLinks(r)}
         <button class="mark-btn" onclick="adminMark('${r.id}')">Mark Dispersed ✓</button>
       </div>
     </div>`;
@@ -935,14 +958,30 @@ function renderAdminRequests(){
     <div id="modalStatus" style="margin-top:10px;font-size:.78rem;color:#7a9a30;display:none;"></div>
   </div>
 </div>
+<!-- "Another receipt?" prompt -->
+<div id="anotherModal" style="display:none;position:fixed;inset:0;background:rgba(62,36,8,.55);z-index:1001;align-items:center;justify-content:center;">
+  <div style="background:#faf8f2;border-radius:14px;padding:24px;max-width:340px;width:90%;margin:auto;box-shadow:0 8px 32px rgba(62,36,8,.3);text-align:center;">
+    <div style="font-size:1.8rem;margin-bottom:6px;">✅</div>
+    <h3 style="font-family:'Playfair Display',serif;color:#3e2408;margin-bottom:6px;font-size:1.1rem;" id="anotherTitle">Receipt uploaded!</h3>
+    <p style="font-size:.9rem;color:#3e2408;margin-bottom:16px;line-height:1.5;">Do you have another receipt to upload?</p>
+    <div style="display:flex;gap:10px;">
+      <button onclick="anotherYes()" style="flex:1;padding:11px;background:#3e2408;color:#c8d98a;border:none;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer;">Yes</button>
+      <button onclick="anotherNo()" style="flex:1;padding:11px;background:transparent;color:#3e2408;border:2px solid #3e2408;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer;">No, I'm done</button>
+    </div>
+  </div>
+</div>
 
 
 <script>
 // ── RECEIPT MODAL FUNCTIONS ──
 let currentReceiptId = null;
 
+let receiptsThisRound = 0;
 function addReceipt(id) {
   currentReceiptId = id;
+  const r = allRequests.find(x => x.id === id);
+  const n = r ? receiptIds(r).length : 0;
+  document.querySelector('#receiptModal h3').textContent = n ? 'Add Receipt #' + (n + 1) : 'Add Receipt';
   document.getElementById('modalFileInput').value = '';
   document.getElementById('modalStatus').style.display = 'none';
   document.getElementById('receiptModal').style.display = 'flex';
@@ -961,17 +1000,39 @@ async function submitReceiptModal() {
     const fileData = await new Promise(res => { reader.onload = e => res(e.target.result.split(',')[1]); reader.readAsDataURL(file); });
     const res = await apiPost({ action:'uploadReceipt', id:currentReceiptId, fileName:file.name, fileData, mimeType:file.type });
     if (res.error) throw new Error(res.error);
-    const r = allRequests.find(x => x.id === currentReceiptId);
-    if (r) { r.receiptFileId = res.fileId || 'uploaded'; r.receiptFileName = file.name; }
-    status.textContent = '✅ Receipt uploaded!';
-    setTimeout(() => {
-      document.getElementById('receiptModal').style.display = 'none';
-      renderRequests();
-    }, 1200);
+    recordReceipt(currentReceiptId, res.fileId, file.name);
+    document.getElementById('receiptModal').style.display = 'none';
+    askAnother();
   } catch(e) {
     status.style.color = '#c0392b';
     status.textContent = 'Upload failed: ' + e.message;
   }
+}
+
+// Keep the on-screen list in step with what was saved
+function recordReceipt(id, fileId, name) {
+  const r = allRequests.find(x => x.id === id);
+  if (!r) return;
+  const ids = receiptIds(r); if (fileId) ids.push(fileId);
+  r.receiptFileId = ids.join(',');
+  r.receiptFileName = [r.receiptFileName, name].filter(Boolean).join(' | ');
+}
+function askAnother() {
+  receiptsThisRound++;
+  document.getElementById('anotherTitle').textContent =
+    receiptsThisRound > 1 ? receiptsThisRound + ' receipts uploaded!' : 'Receipt uploaded!';
+  document.getElementById('anotherModal').style.display = 'flex';
+}
+function anotherYes() {
+  document.getElementById('anotherModal').style.display = 'none';
+  addReceipt(currentReceiptId);
+  document.getElementById('modalFileInput').click();   // go straight to choosing the next file
+}
+function anotherNo() {
+  document.getElementById('anotherModal').style.display = 'none';
+  receiptsThisRound = 0;
+  renderRequests();
+  if (typeof renderAdminRequests === 'function') { try { renderAdminRequests(); } catch(e) {} }
 }
 </script>
 
